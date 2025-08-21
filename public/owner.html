@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Owner Dashboard</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)), 
+                    url('https://images.unsplash.com/photo-1505691938895-1758d7feb511?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') 
+                    no-repeat center center fixed;
+        background-size: cover;
+        margin: 0;
+        padding: 0;
+        color: #2d3436;
+    }
+    header {
+        background: rgba(0,0,0,0.6);
+        color: white;
+        padding: 20px;
+        text-align: center;
+        position: sticky;
+        top: 0;
+        backdrop-filter: blur(5px);
+        z-index: 10;
+    }
+    .header-btns button {
+        margin: 0 10px;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        transition: 0.3s;
+    }
+    .header-btns button:hover { background: rgba(255, 255, 255, 0.4); }
+
+    .modal {
+        display: none;
+        position: fixed;
+        top:0;
+        left:0;
+        width:100%;
+        height:100%;
+        background: rgba(0,0,0,0.7);
+        justify-content: center;
+        align-items: center;
+        z-index: 20;
+    }
+    .modal-content {
+        background: rgba(255,255,255,0.95);
+        padding: 30px;
+        border-radius: 12px;
+        width: 400px;
+        position: relative;
+        box-shadow: 0px 6px 20px rgba(0,0,0,0.3);
+    }
+    .modal-content input, .modal-content button {
+        display: block;
+        width: 100%;
+        margin: 10px 0;
+        padding: 12px;
+        font-size: 16px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+    }
+    .modal-content button {
+        background: #20bf6b;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+    .modal-content button:hover { opacity: 0.9; }
+    .close {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 22px;
+        cursor: pointer;
+    }
+
+    .rooms-container, .booking-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        padding: 20px;
+        justify-content: center;
+    }
+    .room-card, .booking-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
+        width: 260px;
+        overflow: hidden;
+        transition: transform 0.3s;
+    }
+    .room-card:hover, .booking-card:hover { transform: translateY(-5px); }
+    .room-card img, .booking-card img { width: 100%; height: 160px; object-fit: cover; }
+    .card-content { padding: 15px; }
+    .card-content h4 { margin: 0; font-size: 18px; color: #2d3436; }
+    .card-content p { margin: 5px 0; font-size: 14px; color: #555; }
+    .card-actions {
+        display: flex;
+        justify-content: space-between;
+        padding: 0 15px 15px;
+    }
+    .card-actions button {
+        border: none;
+        border-radius: 5px;
+        padding: 7px 10px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+    .delete-btn { background: #eb3b5a; color: white; }
+    .accept-btn { background: #20bf6b; color: white; }
+    .reject-btn { background: #fd9644; color: white; }
+    .card-actions button:hover { opacity: 0.8; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Owner Dashboard</h1>
+    <div class="header-btns">
+        <button id="homeBtn">Home</button>
+        <button id="uploadBtn">Upload Room</button>
+        <button id="bookingBtn">Booking Requests</button>
+        <button id="logoutBtn">Logout</button>
+    </div>
+</header>
+
+<!-- Upload Modal -->
+<div class="modal" id="uploadModal">
+    <div class="modal-content">
+        <span class="close" id="closeUpload">&times;</span>
+        <h2>Upload Room</h2>
+        <input type="text" id="title" placeholder="Title">
+        <input type="text" id="location" placeholder="Location">
+        <input type="text" id="size" placeholder="Size">
+        <input type="number" id="rent" placeholder="Rent">
+        <input type="text" id="phonenumber" placeholder="Phone Number">
+        <input type="file" id="image">
+        <button id="submitRoom">Upload</button>
+    </div>
+</div>
+
+<!-- Rooms Section -->
+<div class="rooms-container" id="roomsContainer"></div>
+
+<!-- Booking Requests Section -->
+<div class="booking-container" id="bookingContainer" style="display:none;"></div>
+
+<script>
+const token = localStorage.getItem('accessToken'); 
+if(!token) window.location.href = 'login.html';
+
+// Elements
+const uploadBtn = document.getElementById('uploadBtn');
+const uploadModal = document.getElementById('uploadModal');
+const closeUpload = document.getElementById('closeUpload');
+const submitRoom = document.getElementById('submitRoom');
+const roomsContainer = document.getElementById('roomsContainer');
+const bookingBtn = document.getElementById('bookingBtn');
+const bookingContainer = document.getElementById('bookingContainer');
+const logoutBtn = document.getElementById('logoutBtn');
+const homeBtn = document.getElementById('homeBtn');
+
+// Navigation
+homeBtn.onclick = () => {
+    bookingContainer.style.display = 'none';
+    roomsContainer.style.display = 'flex';
+    window.location.href='home.html';
+};
+
+// Modal
+uploadBtn.onclick = () => uploadModal.style.display = 'flex';
+closeUpload.onclick = () => uploadModal.style.display = 'none';
+
+// Logout
+logoutBtn.onclick = async () => {
+    try { await fetch('http://localhost:2000/api/v2/users/logout', { method:'POST', headers:{'Authorization':`Bearer ${token}`}}); } 
+    catch(err) { console.log(err); }
+    localStorage.removeItem('accessToken');
+    window.location.href = 'login.html';
+};
+
+// Fetch rooms
+async function fetchRooms() {
+    try {
+        const res = await fetch('http://localhost:2000/api/v2/rooms/myr', {method:'GET', headers: {'Authorization':`Bearer ${token}`}});
+
+        const data = await res.json();
+        console.log("fetch dta",data);
+        
+        roomsContainer.innerHTML = '';
+        data.data.forEach(room => {
+            const card = document.createElement('div');
+            card.className = 'room-card';
+            card.innerHTML = `
+                <img src="${room.Image}" alt="">
+                <div class="card-content">
+                    <h4>${room.title}</h4>
+                    <p>Location: ${room.location}</p>
+                    <p>Size: ${room.size}</p>
+                    <p>Rent: ${room.Rent}</p>
+                    <p>Phone: ${room.phonenumber}</p>
+                </div>
+                <div class="card-actions">
+                    <button class="delete-btn" onclick="deleteRoom('${room._id}')">Delete</button>
+                </div>
+            `;
+            roomsContainer.appendChild(card);
+        });
+    } catch(err) { console.error('Error fetching rooms:', err); }
+}
+
+// Delete room
+async function deleteRoom(id) {
+    try {
+        await fetch(`http://localhost:2000/api/v2/rooms/del/${id}`, { method:'DELETE', headers:{'Authorization':`Bearer ${token}`}});
+        fetchRooms();
+    } catch(err){ console.error('Error deleting room:', err); }
+}
+
+// Upload room
+submitRoom.onclick = async () => {
+    const formData = new FormData();
+    formData.append('title', document.getElementById('title').value);
+    formData.append('location', document.getElementById('location').value);
+    formData.append('size', document.getElementById('size').value);
+    formData.append('Rent', document.getElementById('rent').value);
+    formData.append('phonenumber', document.getElementById('phonenumber').value);
+    formData.append('Image', document.getElementById('image').files[0]);
+
+    try {
+        await fetch('http://localhost:2000/api/v2/rooms/room', { method:'POST', headers:{'Authorization':`Bearer ${token}`}, body: formData });
+        uploadModal.style.display = 'none';
+        fetchRooms();
+    } catch(err){ console.error('Error uploading room:', err); }
+};
+
+// Booking Requests
+bookingBtn.onclick = async () => {
+    // Hide rooms container, show bookings container
+    roomsContainer.style.display = 'none';
+    bookingContainer.style.display = 'flex';
+    bookingContainer.style.flexWrap = 'wrap'; // to display multiple cards nicely
+    bookingContainer.style.gap = '16px';
+
+    try {
+        const res = await fetch('http://localhost:2000/api/v2/book/owner', {
+            method: 'GET',
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        const result = await res.json();
+        console.log("result", result);
+
+        bookingContainer.innerHTML = ''; // Clear previous content
+
+        if (result.data && result.data.length > 0) {
+            result.data.forEach(booking => {
+                const room = booking.room || {};
+                const user = booking.user || {};
+
+                const card = document.createElement('div');
+                card.className = 'booking-card';
+                card.style.border = '1px solid #ccc';
+                card.style.borderRadius = '8px';
+                card.style.padding = '16px';
+                card.style.width = '250px';
+                card.style.boxShadow = '0 2px 5px rgba(0,0,0,0.1)';
+                card.style.display = 'flex';
+                card.style.flexDirection = 'column';
+                card.style.justifyContent = 'space-between';
+
+                card.innerHTML = `
+                    <img src="${room.Image || 'default.jpg'}" 
+                         alt="Room Image"
+                         style="width:100%;height:150px;object-fit:cover;border-radius:8px;">
+                    <h3 style="margin-bottom: 10px;">${room.title || 'No Room Title'}</h3>
+                    <p><strong>Location:</strong> ${room.location || 'N/A'}</p>
+                    <p><strong>Rent:</strong> ${room.Rent || 'N/A'}</p>
+                    <p><strong>User:</strong> ${user.username || 'N/A'}</p>
+                    <p><strong>Email:</strong> ${user.email || 'N/A'}</p>
+                    <div style="margin-top: 12px;">
+                        <button class="accept-btn" style="margin-right: 8px; cursor:pointer;" onclick="handleBooking('${booking._id}','accept')">Accept</button>
+                        <button class="reject-btn" style="cursor:pointer;" onclick="handleBooking('${booking._id}','reject')">Reject</button>
+                    </div>
+                `;
+                bookingContainer.appendChild(card);
+            });
+        } else {
+            bookingContainer.innerHTML = `<p>No booking requests found.</p>`;
+        }
+    } catch(err) {
+        console.error('Error fetching bookings:', err);
+        bookingContainer.innerHTML = `<p>Error fetching bookings.</p>`;
+    }
+};
+
+
+async function handleBooking(bookingId, status) {
+    try {
+        console.log(bookingId);
+        
+        const res = await fetch(`http://localhost:2000/api/v2/book/bookrequest/${bookingId}`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ status }) // send status in body
+        });
+
+        const result = await res.json();
+        console.log("Booking update:", result);
+
+        if (result.success) {
+            alert(`Booking ${status} successfully!`);
+            // Refresh the booking list
+            bookingBtn.click();
+        } else {
+            alert(`Failed to update booking status`);
+        }
+    } catch (err) {
+        console.error(`Error while updating booking:`, err);
+        alert(`Error while updating booking`);
+    }
+}
+
+// Initial load
+fetchRooms();
+</script>
+
+</body>
+</html>

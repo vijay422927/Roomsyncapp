@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RoomSync</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background-color: #f5f5f5;
+    }
+
+    /* Header */
+    header {
+      background: #fff;
+      padding: 15px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #ddd;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    header .logo {
+      font-size: 22px;
+      font-weight: bold;
+      color: #2a9d8f;
+    }
+    header nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    header nav a {
+      text-decoration: none;
+      color: #333;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    header nav a:hover {
+      color: #2a9d8f;
+    }
+
+    /* Hero Section */
+    .hero {
+      height: 450px;
+      background: url('https://images.unsplash.com/photo-1528909514045-2fa4ac7a08ba') no-repeat center/cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      text-align: center;
+      color: white;
+      padding: 20px;
+      position: relative;
+    }
+    .hero h1 {
+      font-size: 42px;
+      margin-bottom: 15px;
+      text-shadow: 2px 2px 6px rgba(0,0,0,0.6);
+    }
+    .hero p {
+      font-size: 18px;
+      margin-bottom: 25px;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.5);
+    }
+    .search-box {
+      background: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      display: flex;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .search-box input {
+      flex: 1;
+      padding: 14px;
+      border: 1px solid #ccc;
+      border-radius: 6px 0 0 6px;
+      font-size: 15px;
+    }
+    .search-box button {
+      padding: 14px 22px;
+      border: none;
+      background: #2a9d8f;
+      color: #fff;
+      border-radius: 0 6px 6px 0;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .search-box button:hover {
+      background: #21867a;
+    }
+
+    /* Location Cards */
+    .locations {
+      padding: 50px 60px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 25px;
+    }
+    .location-card {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+      display: flex;
+      flex-direction: column;
+    }
+    .location-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+    }
+    .location-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+    }
+    .location-card .content {
+      padding: 15px;
+      flex: 1;
+    }
+    .location-card h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: #333;
+    }
+    .location-card p {
+      font-size: 14px;
+      color: #666;
+      line-height: 1.4;
+    }
+
+    /* Footer */
+    footer {
+      background: #222;
+      color: #ddd;
+      padding: 50px 60px 20px;
+      margin-top: 40px;
+    }
+    .footer-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 40px;
+      margin-bottom: 30px;
+    }
+    .footer-column h4 {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 15px;
+      color: #fff;
+    }
+    .footer-column ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .footer-column ul li {
+      margin-bottom: 10px;
+    }
+    .footer-column ul li a {
+      text-decoration: none;
+      color: #bbb;
+      font-size: 14px;
+      transition: color 0.3s;
+    }
+    .footer-column ul li a:hover {
+      color: #2a9d8f;
+    }
+    .newsletter form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .newsletter input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    .newsletter button {
+      padding: 10px 16px;
+      border: none;
+      background: #2a9d8f;
+      color: #fff;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .newsletter button:hover {
+      background: #21867a;
+    }
+    .social-icons {
+      margin-top: 20px;
+      display: flex;
+      gap: 15px;
+    }
+    .social-icons a {
+      color: #bbb;
+      font-size: 18px;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .social-icons a:hover {
+      color: #2a9d8f;
+    }
+    .footer-bottom {
+      text-align: center;
+      font-size: 13px;
+      color: #777;
+      border-top: 1px solid #444;
+      padding-top: 20px;
+    }
+    .back-to-top {
+      display: block;
+      margin: 15px auto 0;
+      background: #2a9d8f;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.3s;
+      width: fit-content;
+    }
+    .back-to-top:hover {
+      background: #21867a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">RoomSync</div>
+    <nav>
+      <a href="login.html">Login</a>
+      <a href="#">❤️ Liked</a>
+      <a href="mybookings.html" id="myBookingsBtn">❓Mybookings</a>
+      <a href="#"> Help</a>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <h1>Welcome to RoomSync</h1>
+    <p>Find your perfect stay in top cities across India 🌆</p>
+    <div class="search-box">
+      <input type="text" id="search" placeholder="Search location...">
+      <button id="btn">Search</button>
+    </div>
+  </section>
+
+  <!-- Locations -->
+  <section class="locations">
+  <div class="location-card" onclick="redirectToRooms('Delhi')">
+    <img src="https://tse3.mm.bing.net/th/id/OIP._dpxdJcbfJnyecpAR4h9agHaE9?pid=Api&P=0&h=180" alt="Delhi">
+    <div class="content">
+      <h3>Delhi</h3>
+      <p>Historic charm meets modern living. Explore affordable stays.</p>
+    </div>
+  </div>
+
+  <div class="location-card" onclick="redirectToRooms('Mumbai')">
+    <img src="https://tse3.mm.bing.net/th/id/OIP.UVasaYs2knTBo_bd1-pfpwHaFg?pid=Api&P=0&h=180" alt="Mumbai">
+    <div class="content">
+      <h3>Mumbai</h3>
+      <p>The city that never sleeps! Rooms for all lifestyles.</p>
+    </div>
+  </div>
+
+  <div class="location-card" onclick="redirectToRooms('Hyderabad')">
+    <img src="https://tse2.mm.bing.net/th/id/OIP.zanlai4-ATBxmFAv2qT2-gHaFj?pid=Api&P=0&h=180" alt="Hyderabad">
+    <div class="content">
+      <h3>Hyderabad</h3>
+      <p>Blend of tradition and tech. Perfect housing options await.</p>
+    </div>
+  </div>
+
+  <div class="location-card" onclick="redirectToRooms('Kolkata')">
+    <img src="https://tse2.mm.bing.net/th/id/OIP.KEwf6Km0Dq_gHG0E5LOK-gHaE8?pid=Api&P=0&h=180" alt="Kolkata">
+    <div class="content">
+      <h3>Kolkata</h3>
+      <p>Cultural capital with affordable and premium rooms.</p>
+    </div>
+  </div>
+
+  <div class="location-card" onclick="redirectToRooms('Chennai')">
+    <img src="https://tse1.mm.bing.net/th/id/OIP.HE4E1v0stpINyFVFG0FowQHaFU?pid=Api&P=0&h=180" alt="Chennai">
+    <div class="content">
+      <h3>Chennai</h3>
+      <p>Coastal beauty with plenty of stay options for everyone.</p>
+    </div>
+  </div>
+
+  <div class="location-card" onclick="redirectToRooms('Bangalore')">
+    <img src="https://tse4.mm.bing.net/th/id/OIP.KSZc_gmCl3_VMFbR4hjd1QHaEK?pid=Api&P=0&h=180" alt="Bangalore">
+    <div class="content">
+      <h3>Bangalore</h3>
+      <p>Garden city with vibrant co-living spaces and hostels.</p>
+    </div>
+  </div>
+
+  <div class="location-card" onclick="redirectToRooms('Pune')">
+    <img src="https://tse3.mm.bing.net/th/id/OIP.8xjn18svR1Fx4a03kk9yPQAAAA?pid=Api&P=0&h=180" alt="Pune">
+    <div class="content">
+      <h3>Pune</h3>
+      <p>Student hub with affordable and modern living choices.</p>
+    </div>
+  </div>
+
+  <div class="location-card" onclick="redirectToRooms('Ahmedabad')">
+    <img src="https://tse2.mm.bing.net/th/id/OIP.m0bU2tbDPg65Rdm1AzkBgQHaE7?pid=Api&P=0&h=180" alt="Ahmedabad">
+    <div class="content">
+      <h3>Ahmedabad</h3>
+      <p>Peaceful yet growing city. Find budget-friendly stays here.</p>
+    </div>
+  </div>
+</section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-container">
+      <div class="footer-column">
+        <h4>About RoomSync</h4>
+        <ul>
+          <li><a href="#">Company</a></li>
+          <li><a href="#">Jobs</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Investor Relations</a></li>
+          <li><a href="#">RoomSync for Landlords</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h4>Help & Support</h4>
+        <ul>
+          <li><a href="#">How RoomSync works</a></li>
+          <li><a href="#">Terms & Conditions</a></li>
+          <li><a href="#">Legal Information</a></li>
+          <li><a href="#">Privacy Notice</a></li>
+          <li><a href="#">Cybersecurity</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#">Popular Destinations</a></li>
+          <li><a href="#">Top Rated Rooms</a></li>
+          <li><a href="#">Student Housing</a></li>
+          <li><a href="#">Vacation Rentals</a></li>
+        </ul>
+      </div>
+      <div class="footer-column newsletter">
+        <h4>Subscribe to our newsletter</h4>
+        <form>
+          <input type="email" placeholder="Email address" required>
+          <button type="submit">Subscribe</button>
+        </form>
+        <div class="social-icons">
+          <a href="#">🌐</a>
+          <a href="#">📘</a>
+          <a href="#">🐦</a>
+          <a href="#">📸</a>
+        </div>
+      </div>
+    </div>
+    <a href="#" class="back-to-top">⬆ Back to Top</a>
+    <div class="footer-bottom">
+      <p>RoomSync Pvt. Ltd., Hyderabad, India</p>
+      <p>&copy; 2025 RoomSync | All rights reserved.</p>
+    </div>
+  </footer>
+<script>
+    const serch=document.getElementById('search').value;
+    const buttom=document.getElementById('btn');
+    buttom.addEventListener('click',async (e) => {
+        e.preventDefault();
+        const search=document.getElementById('search').value.trim();
+         if (!search) {
+            alert('Please enter a location to search!');
+            return;
+        }
+        // Pass search data as a query parameter
+        window.location.href = `search.html?query=${encodeURIComponent(search)}`;
+    
+    });
+    myBookingsBtn.onclick = async () => {
+    bookingsContainer.innerHTML = "Loading...";
+
+    try {
+        const res = await fetch("http://localhost:2000/api/v2/book/user", {
+            headers: { "Authorization": `Bearer ${token}` }
+        });
+        const result = await res.json();
+
+        bookingsContainer.innerHTML = "";
+
+        if (result.data.length > 0) {
+            result.data.forEach(b => {
+                const card = document.createElement("div");
+                card.className = "user-booking-card";
+                card.style.border = "1px solid #ccc";
+                card.style.padding = "12px";
+                card.style.borderRadius = "8px";
+                card.style.marginBottom = "12px";
+
+                card.innerHTML = `
+                    <h3>${b.room?.title || "No Title"}</h3>
+                    <p><strong>Location:</strong> ${b.room?.location || "N/A"}</p>
+                    <p><strong>Rent:</strong> ${b.room?.Rent || "N/A"}</p>
+                    <p><strong>Status:</strong> 
+                        <span style="color:${b.status === "accept" ? "green" : b.status === "reject" ? "red" : "orange"}">
+                            ${b.status.toUpperCase()}
+                        </span>
+                    </p>
+                `;
+                bookingsContainer.appendChild(card);
+            });
+        } else {
+            bookingsContainer.innerHTML = `<p>No bookings yet.</p>`;
+        }
+
+    } catch (err) {
+        console.error(err);
+        bookingsContainer.innerHTML = "Error loading your bookings.";
+    }
+};
+function redirectToRooms(city) {
+    // Send user to rooms page with selected city
+    window.location.href = `rooms.html?city=${encodeURIComponent(city)}`;
+  }
+
+</script>
+</body>
+</html>
